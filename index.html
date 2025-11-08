@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gromuse - Grocery Shopping</title>
+  <meta name="description" content="Fresh groceries delivered fast. Explore categories, deals, and top-rated products." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="https://fav.farm/🥬" />
+  <script src="https://cdn.jsdelivr.net/npm/framer-motion@11.0.8/dist/framer-motion.js"></script>
+  <style>
+    /* Intro overlay (does not affect site styles) */
+    #intro-screen { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle at center, #0b0b0b 0%, #000 100%); z-index: 1000; }
+    .logo-container { position: relative; display: flex; align-items: center; gap: 12px; }
+    .logo-img { font-size: 80px; opacity: 0; transform: scale(0); filter: drop-shadow(0 0 15px rgba(0,255,128,0.5)); }
+    .logo-text { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 3.5rem; color: #fff; letter-spacing: 2px; opacity: 0; transform: scale(0.9); text-shadow: 0 0 20px rgba(255,255,255,0.2); position: relative; overflow: hidden; }
+    .streak { position: absolute; top: 0; left: -150%; width: 150%; height: 100%; background: linear-gradient(120deg, rgba(0,255,0,0) 0%, rgba(0,255,128,0.6) 50%, rgba(0,255,0,0) 100%); transform: skewX(-20deg); opacity: 0; }
+  </style>
+</head>
+<body>
+  <!-- Intro Animation Overlay -->
+  <div id="intro-screen">
+    <div class="logo-container">
+      <span class="logo-img">🥬</span>
+      <span class="logo-text">Gromuse
+        <div class="streak"></div>
+      </span>
+    </div>
+  </div>
+  <!-- Main content wrapper (revealed after intro) -->
+  <div id="main-content" style="display:none;opacity:0;">
+  <header class="topbar">
+    <div class="container">
+      <a href="#" class="brand">
+        <span class="logo">🥬</span>
+        <span class="brand-text">Gromuse</span>
+      </a>
+      <nav class="nav" id="mainNav">
+        <a href="#categories">Categories</a>
+        <a href="#deals">Deals</a>
+        <a href="#products">Products</a>
+        <a href="#testimonials">Reviews</a>
+      </nav>
+      <div class="actions">
+        <button class="icon-btn" aria-label="Search" id="openSearch">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <button class="cart-btn" id="cartBtn" aria-label="Cart">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 12.39a2 2 0 0 0 2 1.61h7.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <button class="btn btn-secondary" id="openLogin" aria-label="Login">Login</button>
+        <span id="authStatus" style="display:none;margin-left:6px;color:var(--muted);"></span>
+        <button class="btn btn-secondary" id="historyBtn" style="display:none;margin-left:6px;">History</button>
+        <button class="btn btn-secondary" id="logoutBtn" style="display:none;margin-left:6px;">Logout</button>
+        <button class="btn btn-primary" id="helpUsBtn" style="margin-left:6px;">Help Us</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Overlay -->
+  <div class="overlay" id="searchOverlay">
+    <div class="overlay-content">
+      <div class="overlay-head">
+        <h3>Search Products</h3>
+        <button class="close-btn" id="closeSearch" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form class="search-large" id="searchFormOverlay">
+        <input type="text" id="searchInputOverlay" placeholder="Search for fruits, veggies, snacks..." aria-label="Search products" autofocus />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="drawer" id="cartDrawer">
+    <div class="drawer-content">
+      <div class="drawer-head">
+        <h3>Your Cart (<span id="cartItemCount">0</span>)</h3>
+        <button class="close-btn" id="closeCart" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 12.39a2 2 0 0 0 2 1.61h7.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <p>Your cart is empty</p>
+        </div>
+      </div>
+      <div class="cart-foot">
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="cartSubtotal">$0.00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Delivery</span>
+            <strong id="cartDelivery">Free</strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <strong id="cartTotal">$0.00</strong>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="checkoutBtn">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="overlay" id="checkoutOverlay">
+    <div class="overlay-content checkout-modal">
+      <div class="overlay-head">
+        <h3>Checkout</h3>
+        <button class="close-btn" id="closeCheckout" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      
+      <div class="checkout-steps">
+        <div class="step active" data-step="3">
+          <span class="step-number">1</span>
+          <span class="step-label">Confirm</span>
+        </div>
+        <div class="step" data-step="2">
+          <span class="step-number">2</span>
+          <span class="step-label">Details</span>
+        </div>
+        <div class="step" data-step="1">
+          <span class="step-number">3</span>
+          <span class="step-label">Payment</span>
+        </div>
+      </div>
+
+      <form id="checkoutForm" class="checkout-form">
+        <!-- Step 3: Order Confirmation -->
+        <div class="checkout-step-content active" id="step3">
+          <h4>Order Summary</h4>
+          <div id="orderReview" class="order-review"></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="nextToDetails">Continue to Details</button>
+          </div>
+        </div>
+
+        <!-- Step 2: User Details -->
+        <div class="checkout-step-content" id="step2">
+          <h4>Delivery Information</h4>
+          <div class="form-group">
+            <label for="userName">Full Name * <span style="font-size: 12px; color: var(--muted); font-weight: 400;">(Auto-filled, you can edit)</span></label>
+            <input type="text" id="userName" name="userName" required placeholder="Enter your full name">
+          </div>
+          <div class="form-group">
+            <label for="userPhone">Phone Number *</label>
+            <input type="tel" id="userPhone" name="userPhone" required placeholder="Enter your phone number" pattern="[0-9]{10}">
+          </div>
+          <div class="form-group">
+            <label for="userAddress">Delivery Address *</label>
+            <textarea id="userAddress" name="userAddress" rows="3" required placeholder="Enter your complete delivery address"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="backToConfirm">Back</button>
+            <button type="button" class="btn btn-primary" id="nextToPayment">Continue to Payment</button>
+          </div>
+        </div>
+
+        <!-- Step 1: Payment Method -->
+        <div class="checkout-step-content" id="step1">
+          <h4>Select Payment Method</h4>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="cod" checked>
+              <div class="payment-card">
+                <div class="payment-icon">💵</div>
+                <div>
+                  <strong>Cash on Delivery</strong>
+                  <p>Pay when you receive your order</p>
+                </div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="gpay">
+              <div class="payment-card">
+                <div class="payment-icon">📱</div>
+                <div>
+                  <strong>Google Pay / UPI</strong>
+                  <p>Pay using UPI apps</p>
+                </div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="card">
+              <div class="payment-card">
+                <div class="payment-icon">💳</div>
+                <div>
+                  <strong>Credit/Debit Card</strong>
+                  <p>Pay securely with your card</p>
+                </div>
+              </div>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="backToDetails">Back</button>
+            <button type="submit" class="btn btn-primary" id="placeOrder">Place Order</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div class="overlay" id="orderConfirmationOverlay">
+    <div class="overlay-content order-confirmation">
+      <div class="success-icon">✓</div>
+      <h2>Order Placed Successfully!</h2>
+      <p>Your order has been confirmed and will be delivered soon.</p>
+      <div id="orderDetails" class="order-details-print"></div>
+      <div class="confirmation-actions">
+        <button class="btn btn-primary" id="saveOrder">💾 Save Order</button>
+        <button class="btn btn-secondary" id="closeConfirmation">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase History Modal -->
+  <div class="overlay" id="historyOverlay">
+    <div class="overlay-content" style="max-width:760px;">
+      <div class="overlay-head">
+        <h3>Purchase History</h3>
+        <button class="close-btn" id="closeHistory" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="historyContent" class="history-content"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="overlay" id="loginOverlay">
+    <div class="overlay-content" style="max-width:480px;">
+      <div class="overlay-head">
+        <h3>Sign in</h3>
+        <button class="close-btn" id="closeLogin" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="user">User Login</button>
+        <button class="auth-tab" data-tab="admin">Admin Login</button>
+      </div>
+      <div class="auth-panels">
+        <form id="userLogin" class="auth-panel active" autocomplete="on">
+          <div class="form-group">
+            <label for="userEmail">Email</label>
+            <input type="email" id="userEmail" placeholder="user@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="userPassword">Password</label>
+            <input type="password" id="userPassword" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Login as User</button>
+        </form>
+        <form id="adminLogin" class="auth-panel" autocomplete="on">
+          <div class="form-group">
+            <label for="adminUsername">Admin Username</label>
+            <input type="text" id="adminUsername" placeholder="Enter admin username" required>
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Admin Password</label>
+            <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Login as Admin</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Modal -->
+  <div class="overlay" id="adminDashboard">
+    <div class="overlay-content" style="max-width:95%; max-height:90vh; overflow-y:auto;">
+      <div class="overlay-head">
+        <h3>👑 Admin Dashboard</h3>
+        <button class="close-btn" id="closeAdminDashboard" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="adminDashboardContent">
+        <div style="text-align: center; padding: 60px 20px;">
+          <h2 style="color: var(--primary); margin-bottom: 16px;">👑 Admin Dashboard</h2>
+          <p style="color: var(--muted); font-size: 16px;">Welcome to the admin panel</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Us Modal -->
+  <div class="overlay" id="helpUsOverlay">
+    <div class="overlay-content" style="max-width: 500px;">
+      <div class="overlay-head">
+        <h3>💬 Help Us Improve</h3>
+        <button class="close-btn" id="closeHelpUs" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="form-container" style="padding: 20px;">
+        <p style="color: var(--muted); margin-bottom: 20px;">We'd love to hear your feedback, suggestions, or report any issues you've encountered.</p>
+        <form id="helpUsForm">
+          <div class="form-group">
+            <label for="helpName">Your Name *</label>
+            <input type="text" id="helpName" name="helpName" required placeholder="Enter your name">
+          </div>
+          <div class="form-group">
+            <label for="helpPhone">Phone Number *</label>
+            <input type="tel" id="helpPhone" name="helpPhone" required placeholder="Enter your phone number">
+          </div>
+          <div class="form-group">
+            <label for="helpEmail">Email *</label>
+            <input type="email" id="helpEmail" name="helpEmail" required placeholder="Enter your email">
+          </div>
+          <div class="form-group">
+            <label for="helpMessage">Message *</label>
+            <textarea id="helpMessage" name="helpMessage" rows="5" required placeholder="Tell us how we can help or improve..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            📤 Send Feedback
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Success Modal -->
+  <div class="overlay" id="feedbackSuccessOverlay">
+    <div class="overlay-content feedback-success">
+      <div class="success-icon">✓</div>
+      <h2>Thank You for Your Feedback!</h2>
+      <div class="feedback-success-message">
+        <p>Your feedback has been successfully submitted.</p>
+        <div class="support-info">
+          <div class="support-icon">📞</div>
+          <p><strong>Our support team will contact you within 24 hours</strong></p>
+          <p class="support-detail">We appreciate you taking the time to help us improve. A member of our support team will reach out to you shortly to address your feedback.</p>
+        </div>
+      </div>
+      <div class="feedback-actions">
+        <button class="btn btn-primary" id="returnToHome">
+          🏠 Return to Home
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-content">
+      <div class="mobile-menu-head">
+        <a href="#" class="brand">
+          <span class="logo">🥬</span>
+          <span class="brand-text">Gromuse</span>
+        </a>
+        <button class="close-btn" id="closeMenu" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <nav class="mobile-nav">
+        <a href="#home" class="mobile-nav-link">Home</a>
+        <a href="#categories" class="mobile-nav-link">Categories</a>
+        <a href="#deals" class="mobile-nav-link">Deals</a>
+        <a href="#products" class="mobile-nav-link">Products</a>
+        <a href="#testimonials" class="mobile-nav-link">Reviews</a>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container grid-2">
+        <div class="hero-copy">
+          <div class="pill">Fresh • Fast • Affordable</div>
+          <h1>Your daily groceries delivered at your door</h1>
+          <p>Save time and money with farm-fresh produce, pantry staples, and healthy snacks. Same-day delivery available in most areas.</p>
+          <form class="search" id="searchForm">
+            <input type="text" id="searchInput" placeholder="Search for fruits, veggies, snacks..." aria-label="Search products" />
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+          <div class="trust">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=300&auto=format&fit=crop" alt="customer" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDQiIGhlaWdodD0iNDQiIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjIiIGN5PSIyMiIgcj0iMjIiIGZpbGw9IiM2NjY2NjYiLz4KPHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4PSIxMCIgeT0iMTAiPgo8cGF0aCBkPSJNMjAgMjF2LTJhNCA0IDAgMCAwLTQtNEg4YTQgNCAwIDAgMC00IDR2MiIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMTIiIGN5PSI3IiByPSI0IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4KPC9zdmc+';"/>
+            <div>
+              <strong>200k+</strong> happy customers
+              <div class="stars" aria-label="5 star rating">★★★★★</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="card card-primary">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=600&auto=format&fit=crop" alt="Basket" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQ1MCIgdmlld0JveD0iMCAwIDYwMCA0NTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNDUwIiBmaWxsPSIjZjNmNGY2Ii8+CjxwYXRoIGQ9Ik0yMDAgMjAwSDQwMGMxMSAwIDIwIDkgMjAgMjB2MTAwYzAgMTEtOSAyMC0yMCAyMEgyMDBjLTExIDAtMjAtOS0yMC0yMFYyMjBjMC0xMSA5LTIwIDIwLTIweiIgZmlsbD0iIzM0MTk3ZSIvPgo8cGF0aCBkPSJNMjUwIDI1MGgxMDB2NTBoLTEwMHYtNTB6IiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjMwMCIgeT0iMzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkJhc2tldDwvdGV4dD4KPC9zdmc+';"/>
+            <div class="card-body">
+              <h3>Weekly Essentials</h3>
+              <p>Curated basket for your week. Save up to 25%.</p>
+            </div>
+          </div>
+          <div class="floating-tags">
+            <span>Organic</span>
+            <span>Free Delivery</span>
+            <span>New Arrivals</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-wave" aria-hidden="true"></div>
+    </section>
+
+    <section class="categories" id="categories">
+      <div class="container">
+        <div class="section-head">
+          <h2>Shop by Category</h2>
+          <a href="#" class="link">See all</a>
+        </div>
+        <div class="cat-grid">
+          <a class="cat" data-filter="fruits">
+            <img src="https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?q=80&w=400&auto=format&fit=crop" alt="Fruits" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiPkZhbGxiYWNrPC90ZXh0Pgo8L3N2Zz4=';">
+            <span>Fruits</span>
+          </a>
+          <a class="cat" data-filter="vegetables">
+            <img src="https://images.unsplash.com/photo-1510627498534-cf7e9002facc?q=80&w=400&auto=format&fit=crop" alt="Vegetables" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiPkZhbGxiYWNrPC90ZXh0Pgo8L3N2Zz4=';">
+            <span>Vegetables</span>
+          </a>
+          <a class="cat" data-filter="dairy">
+            <img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?q=80&w=400&auto=format&fit=crop" alt="Dairy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiPkZhbGxiYWNrPC90ZXh0Pgo8L3N2Zz4=';">
+            <span>Dairy</span>
+          </a>
+          <a class="cat" data-filter="bakery">
+            <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?q=80&w=400&auto=format&fit=crop" alt="Bakery" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiPkZhbGxiYWNrPC90ZXh0Pgo8L3N2Zz4=';">
+            <span>Bakery</span>
+          </a>
+          <a class="cat" data-filter="meat">
+            <img src="https://images.unsplash.com/photo-1615937691194-97dbd3f3dc29?q=80&w=400&auto=format&fit=crop" alt="Meat & Fish" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiPkZhbGxiYWNrPC90ZXh0Pgo8L3N2Zz4=';">
+            <span>Meat & Fish</span>
+          </a>
+          <a class="cat" data-filter="snacks">
+            <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?q=80&w=400&auto=format&fit=crop" alt="Snacks" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjNmNGY2Ii8+Cjx0ZXh0IHg9IjIwMCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiPkZhbGxiYWNrPC90ZXh0Pgo8L3N2Zz4=';">
+            <span>Snacks</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="fresh-picks" id="fresh-picks">
+      <div class="container">
+        <div class="section-head">
+          <h2>Our Fresh Picks</h2>
+          <a href="#products" class="link">View all products</a>
+        </div>
+        <div class="fresh-grid" id="freshGrid">
+          <!-- Fresh picks injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <section class="deals" id="deals">
+      <div class="container grid-2 align-center">
+        <div class="deal-copy">
+          <h2>Get 30% off on first order</h2>
+          <p>Use code <strong>GRO30</strong> at checkout. Free delivery over ₹2000. Limited time only.</p>
+          <a class="btn btn-secondary" href="#products">Shop Deals</a>
+        </div>
+        <div class="deal-art">
+          <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=700&auto=format&fit=crop" alt="Veggies" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzAwIiBoZWlnaHQ9IjQ2NyIgdmlld0JveD0iMCAwIDcwMCA0NjciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI3MDAiIGhlaWdodD0iNDY3IiBmaWxsPSIjZjNmNGY2Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iODAiIGZpbGw9IiM0Y2FmNTAiLz4KPGNpcmNsZSBjeD0iNTAwIiBjeT0iMjAwIiByPSI4MCIgZmlsbD0iI2ZmNjM0NyIvPgo8Y2lyY2xlIGN4PSIzNTAiIGN5PSIzMDAiIHI9IjgwIiBmaWxsPSIjM2I4MmY0Ii8+Cjx0ZXh0IHg9IjM1MCIgeT0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiPkZyZXNoIFZlZ2V0YWJsZXM8L3RleHQ+Cjwvc3ZnPg==';"/>
+        </div>
+      </div>
+    </section>
+
+    <section class="products" id="products">
+      <div class="container">
+        <div class="section-head">
+          <h2>Top Picks For You</h2>
+          <div class="filters">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="fruits">Fruits</button>
+            <button class="chip" data-filter="vegetables">Vegetables</button>
+            <button class="chip" data-filter="dairy">Dairy</button>
+            <button class="chip" data-filter="snacks">Snacks</button>
+          </div>
+        </div>
+        <div class="product-grid" id="productGrid">
+          <!-- Cards injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonials" id="testimonials">
+      <div class="container">q
+        <div class="section-head">
+          <h2>What customers say</h2>
+        </div>
+        <div class="testimonial-grid">
+          <article class="t-card">
+            <p>“Super fast delivery and the produce is always fresh. The weekly basket is a lifesaver!”</p>
+            <div class="t-user">
+              <img src="https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?q=80&w=200&auto=format&fit=crop" alt="User" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZjNmNGY2Ii8+CjxjaXJjbGUgY3g9IjEwMCIgY3k9Ijc2IiByPSI0MCIgZmlsbD0iI2NjYyIvPgo8cmVjdCB4PSI2MCIgeT0iMTIwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIGZpbGw9IiNmZmYiLz4KPC9zdmc+';"/>
+              <div>
+                <strong>Emily Carter</strong>
+                <span>Brooklyn, NY</span>
+              </div>
+            </div>
+          </article>
+          <article class="t-card">
+            <p>“Best selection of organic items. Prices are fair and delivery is reliable.”</p>
+            <div class="t-user">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop" alt="User" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZjNmNGY2Ii8+CjxjaXJjbGUgY3g9IjEwMCIgY3k9Ijc2IiByPSI0MCIgZmlsbD0iI2NjYyIvPgo8cmVjdCB4PSI2MCIgeT0iMTIwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIGZpbGw9IiNmZmYiLz4KPC9zdmc+';"/>
+              <div>
+                <strong>Daniel Lee</strong>
+                <span>Austin, TX</span>
+              </div>
+            </div>
+          </article>
+          <article class="t-card">
+            <p>“Love the interface and how easy it is to reorder my favorites.”</p>
+            <div class="t-user">
+              <img src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=200&auto=format&fit=crop" alt="User" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjZjNmNGY2Ii8+CjxjaXJjbGUgY3g9IjEwMCIgY3k9Ijc2IiByPSI0MCIgZmlsbD0iI2NjYyIvPgo8cmVjdCB4PSI2MCIgeT0iMTIwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIGZpbGw9IiNmZmYiLz4KPC9zdmc+';"/>
+              <div>
+                <strong>Sophia Nguyen</strong>
+                <span>Seattle, WA</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="#" class="brand">
+          <span class="logo">🥬</span>
+          <span class="brand-text">Gromuse</span>
+        </a>
+        <p class="muted">Fresh groceries delivered fast. Eat better, live better.</p>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Accessibility</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get the app</h4>
+        <div class="apps">
+          <a class="store" href="#" aria-label="App Store"> App Store</a>
+          <a class="store" href="#" aria-label="Google Play">▶ Google Play</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> Gromuse</span>
+      <div class="legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  </div>
+  <script src="script.js"></script>
+  <script src="helpus.js"></script>
+  <script src="animations.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script>
+    (function() {
+      var introScreen = document.getElementById('intro-screen');
+      var mainContent = document.getElementById('main-content');
+      if (!window.gsap || !introScreen || !mainContent) {
+        if (introScreen) introScreen.style.display = 'none';
+        if (mainContent) { mainContent.style.display = 'block'; mainContent.style.opacity = '1'; }
+        try {
+          if (!localStorage.getItem('authRole')) {
+            var loginOverlayNow = document.getElementById('loginOverlay');
+            if (loginOverlayNow) loginOverlayNow.classList.add('active');
+          }
+        } catch(_) {}
+        return;
+      }
+      var tl = gsap.timeline({
+        defaults: { ease: 'power4.out', duration: 1 },
+        onComplete: function() {
+          introScreen.style.display = 'none';
+          mainContent.style.display = 'block';
+          gsap.to(mainContent, { opacity: 1, duration: 1 });
+          // Open login after intro if not authenticated
+          try {
+            if (!localStorage.getItem('authRole')) {
+              var loginOverlay = document.getElementById('loginOverlay');
+              if (loginOverlay) setTimeout(function(){ loginOverlay.classList.add('active'); }, 300);
+            }
+          } catch(_) {}
+        }
+      });
+      tl.to('.logo-img', { scale: 1, opacity: 1, duration: 1.2, ease: 'elastic.out(1, 0.5)' })
+        .to('.logo-text', { opacity: 1, scale: 1, duration: 1.2 }, '-=0.5')
+        .to('.streak', { opacity: 1, x: '250%', duration: 0.8, ease: 'power2.inOut' }, '-=0.3')
+        .to('.streak', { opacity: 0, duration: 0.3 }, '-=0.2')
+        .to('.logo-text', { textShadow: '0 0 30px rgba(0,255,120,0.8)', duration: 0.6, yoyo: true, repeat: 1 })
+        .to('#intro-screen', { opacity: 0, duration: 0.7, delay: 0.5 }, '+=0.5');
+    })();
+  </script>
+</body>
+</html>

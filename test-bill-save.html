@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Bill Save to Database</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0b0f0e 0%, #1a2520 100%);
+            color: #e6f2ec;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(46,204,113,0.3);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #2ecc71;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .subtitle {
+            color: #98a2b3;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: linear-gradient(135deg, #2ecc71, #16a34a);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(46,204,113,0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46,204,113,0.5);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .log-container {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px 0;
+        }
+        .success { color: #2ecc71; font-weight: 600; }
+        .error { color: #ef4444; font-weight: 600; }
+        .info { color: #3b82f6; }
+        .warning { color: #fbbf24; }
+        .timestamp {
+            color: #98a2b3;
+            font-size: 11px;
+            margin-right: 8px;
+        }
+        .divider {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin: 15px 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .status-online {
+            background: rgba(46,204,113,0.2);
+            color: #2ecc71;
+        }
+        .status-offline {
+            background: rgba(239,68,68,0.2);
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Bill Save to Database</h1>
+        <p class="subtitle">Test if your order/bill details are being saved to the database correctly</p>
+        
+        <div class="button-group">
+            <button onclick="testConnection()">🔍 Test Backend</button>
+            <button onclick="sendTestBill()">📦 Send Test Bill</button>
+            <button onclick="viewAllOrders()">📋 View All Orders</button>
+            <button onclick="clearLog()">🗑️ Clear Log</button>
+        </div>
+        
+        <div class="log-container" id="logContainer"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        const logContainer = document.getElementById('logContainer');
+
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const colors = {
+                success: '#2ecc71',
+                error: '#ef4444',
+                info: '#3b82f6',
+                warning: '#fbbf24'
+            };
+            
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="timestamp">[${time}]</span><span style="color: ${colors[type]}">${message}</span>`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function clearLog() {
+            logContainer.innerHTML = '';
+            log('Log cleared', 'info');
+        }
+
+        function divider() {
+            const div = document.createElement('div');
+            div.className = 'divider';
+            logContainer.appendChild(div);
+        }
+
+        async function testConnection() {
+            clearLog();
+            log('🔍 Testing backend connection...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/orders`);
+                log(`Response: ${response.status} ${response.statusText}`, 'info');
+                
+                if (response.ok) {
+                    const orders = await response.json();
+                    log('✅ BACKEND IS ONLINE AND WORKING!', 'success');
+                    log(`📊 Total orders in database: ${orders.length}`, 'success');
+                    
+                    if (orders.length > 0) {
+                        log(`Latest order: ${orders[orders.length - 1].orderNumber}`, 'info');
+                    }
+                } else {
+                    log('❌ Backend returned error status', 'error');
+                }
+            } catch (error) {
+                log('❌ BACKEND IS OFFLINE!', 'error');
+                log(`Error: ${error.message}`, 'error');
+                log('💡 Make sure Spring Boot is running in Eclipse', 'warning');
+            }
+        }
+
+        async function sendTestBill() {
+            divider();
+            log('📦 Creating test bill...', 'info');
+            
+            const orderNumber = 'TEST' + Date.now();
+            const testBill = {
+                orderNumber: orderNumber,
+                orderDate: new Date().toISOString(),
+                customerEmail: 'customer@test.com',
+                customerName: 'Test Customer',
+                customerPhone: '9876543210',
+                customerAddress: '123 Test Street, Test City, Test State - 123456',
+                paymentMethod: 'Cash on Delivery',
+                subtotal: 2500,
+                deliveryCharge: 0,
+                totalAmount: 2500,
+                items: [
+                    {
+                        productId: 1,
+                        productTitle: 'Fresh Tomatoes',
+                        productUnit: '1kg',
+                        productPrice: 500,
+                        productImage: 'https://via.placeholder.com/150',
+                        quantity: 3,
+                        itemTotal: 1500
+                    },
+                    {
+                        productId: 2,
+                        productTitle: 'Fresh Onions',
+                        productUnit: '1kg',
+                        productPrice: 250,
+                        productImage: 'https://via.placeholder.com/150',
+                        quantity: 4,
+                        itemTotal: 1000
+                    }
+                ]
+            };
+
+            log(`Order Number: ${orderNumber}`, 'info');
+            log(`Customer: ${testBill.customerName}`, 'info');
+            log(`Phone: ${testBill.customerPhone}`, 'info');
+            log(`Total Amount: ₹${testBill.totalAmount}`, 'info');
+            log(`Items: ${testBill.items.length}`, 'info');
+            log('', 'info');
+            log('📤 Sending bill to backend...', 'info');
+
+            console.log('Sending bill data:', testBill);
+
+            try {
+                const response = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testBill)
+                });
+
+                log(`Response: ${response.status} ${response.statusText}`, 'info');
+
+                if (response.ok) {
+                    const savedOrder = await response.json();
+                    console.log('Saved order:', savedOrder);
+                    
+                    log('', 'info');
+                    log('✅ ✅ ✅ BILL SAVED TO DATABASE SUCCESSFULLY! ✅ ✅ ✅', 'success');
+                    log('', 'info');
+                    log('📋 Saved Bill Details:', 'success');
+                    log(`   Database ID: ${savedOrder.id}`, 'success');
+                    log(`   Order Number: ${savedOrder.orderNumber}`, 'success');
+                    log(`   Customer: ${savedOrder.customerName}`, 'success');
+                    log(`   Phone: ${savedOrder.customerPhone}`, 'success');
+                    log(`   Address: ${savedOrder.customerAddress}`, 'success');
+                    log(`   Payment: ${savedOrder.paymentMethod}`, 'success');
+                    log(`   Total: ₹${savedOrder.totalAmount}`, 'success');
+                    log(`   Items: ${savedOrder.items ? savedOrder.items.length : 0}`, 'success');
+                    log(`   Created: ${new Date(savedOrder.createdAt).toLocaleString()}`, 'success');
+                    log('', 'info');
+                    log('🎉 Check your database - all bill details are saved!', 'success');
+                    log('💡 Check Eclipse console for backend logs', 'info');
+                    
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    log('', 'info');
+                    log('❌ FAILED TO SAVE BILL!', 'error');
+                    log(`Error: ${errorData.error || 'Unknown error'}`, 'error');
+                    log(`Type: ${errorData.type || 'Unknown'}`, 'error');
+                    log('', 'info');
+                    log('💡 Check Eclipse console for detailed error', 'warning');
+                    console.error('Error response:', errorData);
+                }
+            } catch (error) {
+                log('', 'info');
+                log('❌ REQUEST FAILED!', 'error');
+                log(`Error: ${error.message}`, 'error');
+                log('', 'info');
+                log('💡 Possible issues:', 'warning');
+                log('   1. Backend not running', 'warning');
+                log('   2. Wrong port (check if 8080 is correct)', 'warning');
+                log('   3. CORS issue', 'warning');
+                console.error('Fetch error:', error);
+            }
+        }
+
+        async function viewAllOrders() {
+            divider();
+            log('📋 Fetching all orders from database...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/orders`);
+                
+                if (response.ok) {
+                    const orders = await response.json();
+                    log(`✅ Found ${orders.length} orders in database`, 'success');
+                    log('', 'info');
+                    
+                    if (orders.length === 0) {
+                        log('📭 No orders yet. Send a test bill first!', 'warning');
+                    } else {
+                        log('📊 All Orders:', 'info');
+                        orders.forEach((order, index) => {
+                            log(`${index + 1}. Order #${order.orderNumber}`, 'info');
+                            log(`   ID: ${order.id} | Customer: ${order.customerName}`, 'info');
+                            log(`   Phone: ${order.customerPhone} | Total: ₹${order.totalAmount}`, 'info');
+                            log(`   Date: ${new Date(order.orderDate).toLocaleString()}`, 'info');
+                            log(`   Status: ${order.received ? '✅ Received' : '⏳ Pending'}`, 'info');
+                            log('', 'info');
+                        });
+                    }
+                    
+                    console.log('All orders:', orders);
+                } else {
+                    log(`❌ Failed to fetch orders: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            log('🚀 Test page loaded successfully', 'success');
+            log('💡 Click "Test Backend" to check connection', 'info');
+            log('💡 Click "Send Test Bill" to save a test order', 'info');
+            divider();
+            testConnection();
+        });
+    </script>
+</body>
+</html>

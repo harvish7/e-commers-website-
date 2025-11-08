@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Admin Product Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { margin: 5px; padding: 10px; cursor: pointer; }
+        input { margin: 5px; padding: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Admin Product Management Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Add Product</h2>
+        <button onclick="testAddProduct()">Test Add Product</button>
+        <div id="addResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Display Products</h2>
+        <button onclick="testDisplayProducts()">Test Display Products</button>
+        <div id="displayResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Delete Product</h2>
+        <input type="number" id="deleteId" placeholder="Enter product ID to delete">
+        <button onclick="testDeleteProduct()">Test Delete Product</button>
+        <div id="deleteResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Current Products in Storage</h2>
+        <button onclick="showStoredProducts()">Show Stored Products</button>
+        <div id="storageResult"></div>
+    </div>
+
+    <script>
+        // Simulate admin product management functions
+        function loadAdminProducts() {
+            try {
+                const adminProducts = localStorage.getItem('adminProducts');
+                return adminProducts ? JSON.parse(adminProducts) : [];
+            } catch (error) {
+                console.error('Error loading admin products:', error);
+                return [];
+            }
+        }
+
+        function addProductToMainPage(product) {
+            const storedProducts = loadAdminProducts();
+            const newId = storedProducts.length > 0 ? Math.max(...storedProducts.map(p => p.id)) + 1 : 1;
+            product.id = newId;
+            storedProducts.push(product);
+            localStorage.setItem('adminProducts', JSON.stringify(storedProducts));
+            return true;
+        }
+
+        function deleteProduct(productId) {
+            const adminProducts = loadAdminProducts();
+            const updatedProducts = adminProducts.filter(p => p.id !== productId);
+            localStorage.setItem('adminProducts', JSON.stringify(updatedProducts));
+            return true;
+        }
+
+        function testAddProduct() {
+            const testProduct = {
+                title: 'Test Product',
+                cat: 'fruits',
+                price: 99.99,
+                unit: '1kg',
+                img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=800&auto=format&fit=crop',
+                tag: 'Test'
+            };
+            
+            const result = addProductToMainPage(testProduct);
+            document.getElementById('addResult').innerHTML = 
+                `<p class="${result ? 'success' : 'error'}">Product added: ${testProduct.title} (ID: ${testProduct.id})</p>`;
+        }
+
+        function testDisplayProducts() {
+            const products = loadAdminProducts();
+            const resultDiv = document.getElementById('displayResult');
+            
+            if (products.length === 0) {
+                resultDiv.innerHTML = '<p>No products found</p>';
+                return;
+            }
+            
+            let html = '<h3>Admin Products:</h3><ul>';
+            products.forEach(product => {
+                html += `<li>ID: ${product.id}, Name: ${product.title}, Category: ${product.cat}, Price: ₹${product.price}</li>`;
+            });
+            html += '</ul>';
+            resultDiv.innerHTML = html;
+        }
+
+        function testDeleteProduct() {
+            const productId = parseInt(document.getElementById('deleteId').value);
+            if (!productId) {
+                document.getElementById('deleteResult').innerHTML = '<p class="error">Please enter a product ID</p>';
+                return;
+            }
+            
+            const result = deleteProduct(productId);
+            document.getElementById('deleteResult').innerHTML = 
+                `<p class="${result ? 'success' : 'error'}">Product ${productId} deleted successfully</p>`;
+        }
+
+        function showStoredProducts() {
+            const products = loadAdminProducts();
+            const resultDiv = document.getElementById('storageResult');
+            
+            if (products.length === 0) {
+                resultDiv.innerHTML = '<p>No products in localStorage</p>';
+                return;
+            }
+            
+            resultDiv.innerHTML = `<pre>${JSON.stringify(products, null, 2)}</pre>`;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            showStoredProducts();
+        });
+    </script>
+</body>
+</html>

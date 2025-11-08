@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Gromuse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="https://fav.farm/🥬" />
+  <style>
+    /* Professional Color Palette */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --dark-light: #1e293b;
+      --light: #f8fafc;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --border: #334155;
+      --border-light: #475569;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 280px;
+      background: var(--dark-light);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 0 24px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .logo {
+      font-size: 28px;
+      filter: drop-shadow(0 2px 4px rgba(37, 99, 235, 0.3));
+    }
+
+    .nav-menu {
+      list-style: none;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border-radius: 0 8px 8px 0;
+      margin-right: 16px;
+    }
+
+    .nav-link:hover {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--text-primary);
+      transform: translateX(4px);
+    }
+
+    .nav-link.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-link.active:hover {
+      transform: none;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: var(--dark-light);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .admin-badge {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border-light);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    /* Content Sections */
+    .content {
+      padding: 32px;
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--dark-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-light);
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .stat-change.positive {
+      color: var(--success);
+    }
+
+    .stat-change.negative {
+      color: var(--danger);
+    }
+
+    /* Data Tables */
+    .data-table {
+      background: var(--dark-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: rgba(30, 41, 59, 0.5);
+      padding: 12px 24px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    tr:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-active {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+
+    .status-inactive {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    /* Loading States */
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .content {
+        padding: 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Utility Classes */
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-warning { color: var(--warning); }
+    .text-muted { color: var(--text-secondary); }
+    .text-center { text-align: center; }
+    .mb-4 { margin-bottom: 24px; }
+    .mt-4 { margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="brand">
+        <span class="logo">🥬</span>
+        <span>Gromuse</span>
+      </a>
+    </div>
+    
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a href="#" class="nav-link active" data-section="dashboard">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-section="orders">
+          <span class="nav-icon">📦</span>
+          Orders
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-section="feedback">
+          <span class="nav-icon">💬</span>
+          Feedback
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-section="products">
+          <span class="nav-icon">🛍️</span>
+          Products
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-section="analytics">
+          <span class="nav-icon">📈</span>
+          Analytics
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-section="users">
+          <span class="nav-icon">👥</span>
+          Users
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-section="settings">
+          <span class="nav-icon">⚙️</span>
+          Settings
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="user-info">
+        <span class="admin-badge">Admin</span>
+        <button class="btn btn-secondary" onclick="refreshCurrentSection()">
+          <span>🔄</span>
+          Refresh
+        </button>
+        <button class="btn btn-danger" onclick="logout()">
+          <span>🚪</span>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content">
+      <!-- Dashboard Section -->
+      <section class="content-section active" id="dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="totalOrders">-</div>
+            <div class="stat-change positive">↑ 12% from last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="totalRevenue">-</div>
+            <div class="stat-change positive">↑ 8% from last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Users</div>
+            <div class="stat-value" id="activeUsers">-</div>
+            <div class="stat-change positive">↑ 5% from last week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">System Status</div>
+            <div class="stat-value" id="systemStatus">🟢</div>
+            <div class="stat-change">All systems operational</div>
+          </div>
+        </div>
+
+        <div class="data-table">
+          <div class="table-header">
+            <h3 class="table-title">Recent Activity</h3>
+            <button class="btn btn-primary" onclick="refreshDashboard()">Refresh Data</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Activity</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="recentActivity">
+                <tr>
+                  <td colspan="4" class="text-center text-muted">Loading recent activity...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders Section -->
+      <section class="content-section" id="orders">
+        <div class="data-table">
+          <div class="table-header">
+            <h3 class="table-title">Order Management</h3>
+            <button class="btn btn-primary" onclick="fetchOrdersData()">Refresh Orders</button>
+          </div>
+          <div id="ordersContent">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p>Loading orders data...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feedback Section -->
+      <section class="content-section" id="feedback">
+        <div class="data-table">
+          <div class="table-header">
+            <h3 class="table-title">Customer Feedback</h3>
+            <button class="btn btn-primary" onclick="fetchFeedbackData()">Refresh Feedback</button>
+          </div>
+          <div id="feedbackContent">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p>Loading feedback data...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Section -->
+      <section class="content-section" id="products">
+        <div class="data-table">
+          <div class="table-header">
+            <h3 class="table-title">Product Catalog</h3>
+            <div style="display: flex; gap: 12px;">
+              <button class="btn btn-primary" onclick="fetchProductsData()">Refresh Products</button>
+              <button class="btn btn-success" onclick="showAddProductModal()">Add Product</button>
+            </div>
+          </div>
+          <div id="productsContent">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p>Loading product data...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Section -->
+      <section class="content-section" id="analytics">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Page Views</div>
+            <div class="stat-value">24,567</div>
+            <div class="stat-change positive">↑ 15% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Conversion Rate</div>
+            <div class="stat-value">3.2%</div>
+            <div class="stat-change negative">↓ 0.5% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Bounce Rate</div>
+            <div class="stat-value">42%</div>
+            <div class="stat-change positive">↓ 8% this week</div>
+          </div>
+        </div>
+        <div class="text-center mt-4">
+          <p class="text-muted">Analytics dashboard coming soon...</p>
+        </div>
+      </section>
+
+      <!-- Users Section -->
+      <section class="content-section" id="users">
+        <div class="data-table">
+          <div class="table-header">
+            <h3 class="table-title">User Management</h3>
+            <div style="display: flex; gap: 12px;">
+              <button class="btn btn-primary" onclick="fetchUsersData()">Refresh Users</button>
+              <button class="btn btn-secondary" onclick="showAddUserModal()">Add User</button>
+            </div>
+          </div>
+          <div id="usersContent">
+            <div class="loading">
+              <div class="spinner"></div>
+              <p>Loading user data...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Section -->
+      <section class="content-section" id="settings">
+        <div class="data-table">
+          <div class="table-header">
+            <h3 class="table-title">System Settings</h3>
+          </div>
+          <div style="padding: 40px; text-align: center;">
+            <p class="text-muted">Settings panel coming soon...</p>
+            <button class="btn btn-secondary mt-4" onclick="updateTimestamp()">Update Timestamp</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Authentication check
+    function checkAuth() {
+      const role = localStorage.getItem('authRole');
+      if (role !== 'admin') {
+        alert('⚠️ Access denied! Admin login required.');
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Navigation functionality
+    function initNavigation() {
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = document.querySelectorAll('.content-section');
+      const pageTitle = document.getElementById('pageTitle');
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          
+          // Remove active class from all links and sections
+          navLinks.forEach(l => l.classList.remove('active'));
+          sections.forEach(s => s.classList.remove('active'));
+          
+          // Add active class to clicked link
+          link.classList.add('active');
+          
+          // Show corresponding section
+          const sectionId = link.getAttribute('data-section');
+          const section = document.getElementById(sectionId);
+          if (section) {
+            section.classList.add('active');
+            
+            // Update page title
+            const sectionTitles = {
+              'dashboard': 'Dashboard',
+              'orders': 'Order Management',
+              'feedback': 'Customer Feedback',
+              'products': 'Product Catalog',
+              'analytics': 'Analytics',
+              'settings': 'Settings'
+            };
+            pageTitle.textContent = sectionTitles[sectionId] || 'Dashboard';
+            
+            // Load section-specific data
+            loadSectionData(sectionId);
+          }
+        });
+      });
+    }
+
+    // Load section-specific data
+    function loadSectionData(sectionId) {
+      switch(sectionId) {
+        case 'orders':
+          fetchOrdersData();
+          break;
+        case 'feedback':
+          fetchFeedbackData();
+          break;
+        case 'products':
+          fetchOrderItemsData();
+          break;
+        case 'users':
+          fetchUsersData();
+          break;
+        case 'dashboard':
+          refreshDashboard();
+          break;
+      }
+    }
+
+    // Dashboard data refresh
+    function refreshDashboard() {
+      // Simulate dashboard data
+      document.getElementById('totalOrders').textContent = '156';
+      document.getElementById('totalRevenue').textContent = '₹45,230';
+      document.getElementById('activeUsers').textContent = '1,247';
+      
+      // Update recent activity
+      const activities = [
+        { time: '2 mins ago', activity: 'New order received', status: 'success', details: 'Order #12345' },
+        { time: '5 mins ago', activity: 'Customer feedback submitted', status: 'info', details: 'Rating: 5 stars' },
+        { time: '12 mins ago', activity: 'Product inventory updated', status: 'warning', details: 'Tomatoes - Low stock' },
+        { time: '1 hour ago', activity: 'System backup completed', status: 'success', details: 'Daily backup' }
+      ];
+      
+      const activityHtml = activities.map(activity => `
+        <tr>
+          <td style="color: var(--text-secondary);">${activity.time}</td>
+          <td>${activity.activity}</td>
+          <td>
+            <span class="status-badge status-${activity.status === 'success' ? 'active' : activity.status === 'warning' ? 'pending' : 'active'}">
+              ${activity.status === 'success' ? '✓' : activity.status === 'warning' ? '⚠' : 'ℹ'}
+              ${activity.status}
+            </span>
+          </td>
+          <td style="color: var(--text-secondary);">${activity.details}</td>
+        </tr>
+      `).join('');
+      
+      document.getElementById('recentActivity').innerHTML = activityHtml;
+    }
+
+    // Fetch feedback data
+    async function fetchFeedbackData() {
+      try {
+        const response = await fetch('http://localhost:8080/feedback');
+        if (!response.ok) throw new Error('Failed to fetch feedback');
+        
+        const feedback = await response.json();
+        displayFeedback(feedback);
+      } catch (error) {
+        console.error('Error fetching feedback:', error);
+        document.getElementById('feedbackContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-danger">Error loading feedback data</p>
+            <p class="text-muted" style="font-size: 12px; margin-top: 10px;">${error.message}</p>
+            <button class="btn btn-primary mt-4" onclick="fetchFeedbackData()">Retry</button>
+          </div>`;
+      }
+    }
+
+    // Display feedback data with actions
+    function displayFeedback(feedback) {
+      if (!feedback || feedback.length === 0) {
+        document.getElementById('feedbackContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-muted">No feedback data available</p>
+          </div>`;
+        return;
+      }
+      
+      const html = `
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Message</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${feedback.map(item => `
+                <tr>
+                  <td>${item.id}</td>
+                  <td>${item.name || 'N/A'}</td>
+                  <td>${item.email || 'N/A'}</td>
+                  <td>${item.phone || 'N/A'}</td>
+                  <td style="max-width: 300px;">${item.message || 'N/A'}</td>
+                  <td>${new Date().toLocaleDateString()}</td>
+                  <td>
+                    <div style="display: flex; gap: 8px;">
+                      <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="editFeedback(${item.id})">Edit</button>
+                      <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteFeedback(${item.id})">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4" style="padding: 0 24px 24px;">
+          <p class="text-muted">Total Feedback: ${feedback.length} entries</p>
+        </div>`;
+      
+      document.getElementById('feedbackContent').innerHTML = html;
+    }
+
+    // Edit feedback function - backend integration
+    function editFeedback(feedbackId) {
+      // First fetch the current feedback data
+      fetch(`http://localhost:8080/feedback/${feedbackId}`)
+        .then(response => {
+          if (!response.ok) throw new Error('Feedback not found');
+          return response.json();
+        })
+        .then(feedback => {
+          // Get updated data from admin
+          const newName = prompt('Enter new name:', feedback.name || '');
+          if (newName === null) return; // Cancel if user clicks cancel
+          
+          const newEmail = prompt('Enter new email:', feedback.email || '');
+          const newPhone = prompt('Enter new phone:', feedback.phone || '');
+          const newMessage = prompt('Enter new message:', feedback.message || '');
+          
+          // Create updated feedback object
+          const updatedFeedback = {
+            name: newName || feedback.name,
+            email: newEmail || feedback.email,
+            phone: newPhone || feedback.phone,
+            message: newMessage || feedback.message
+          };
+          
+          // Send PUT request to backend
+          return fetch(`http://localhost:8080/feedback/${feedbackId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(updatedFeedback)
+          });
+        })
+        .then(response => {
+          if (!response.ok) throw new Error('Failed to update feedback');
+          alert('Feedback updated successfully in database!');
+          fetchFeedbackData(); // Refresh the display
+        })
+        .catch(error => {
+          console.error('Error updating feedback:', error);
+          alert('Failed to update feedback in database. Please try again.');
+        });
+    }
+
+    // Delete feedback function - backend integration
+    function deleteFeedback(feedbackId) {
+      if (!confirm('Are you sure you want to delete this feedback? This action cannot be undone.')) {
+        return;
+      }
+      
+      // Send DELETE request to backend
+      fetch(`http://localhost:8080/feedback/${feedbackId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to delete feedback');
+        alert('Feedback deleted successfully from database!');
+        fetchFeedbackData(); // Refresh the display
+      })
+      .catch(error => {
+        console.error('Error deleting feedback:', error);
+        alert('Failed to delete feedback from database. Please try again.');
+      });
+    }
+
+    // Fetch orders data
+    async function fetchOrdersData() {
+      try {
+        const response = await fetch('http://localhost:8080/orders');
+        if (!response.ok) throw new Error('Failed to fetch orders');
+        
+        const orders = await response.json();
+        displayOrders(orders);
+      } catch (error) {
+        console.error('Error fetching orders:', error);
+        document.getElementById('ordersContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-danger">Error loading orders data</p>
+            <p class="text-muted" style="font-size: 12px; margin-top: 10px;">${error.message}</p>
+            <button class="btn btn-primary mt-4" onclick="fetchOrdersData()">Retry</button>
+          </div>`;
+      }
+    }
+
+    // Display orders data with actions
+    function displayOrders(orders) {
+      if (!orders || orders.length === 0) {
+        document.getElementById('ordersContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-muted">No orders data available</p>
+          </div>`;
+        return;
+      }
+
+      const html = `
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orders.map(order => {
+                const orderDate = new Date(order.orderDate).toLocaleDateString();
+                const statusBadge = order.received ? 
+                  '<span class="status-badge status-active">✓ Received</span>' :
+                  '<span class="status-badge status-pending">⏳ Pending</span>';
+                
+                return `
+                  <tr>
+                    <td style="font-weight: 600;">${order.orderNumber}</td>
+                    <td>${orderDate}</td>
+                    <td>${order.customerName}</td>
+                    <td>${order.customerEmail || 'N/A'}</td>
+                    <td>${order.customerPhone}</td>
+                    <td>${order.paymentMethod}</td>
+                    <td style="font-weight: 600; color: var(--success);">₹${order.totalAmount}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" style="padding: 4px 8px; font-size: 12px;" onclick="viewOrderDetails(${order.id})">View Details</button>
+                        ${!order.received ? `<button class="btn btn-success" style="padding: 4px 8px; font-size: 12px;" onclick="markOrderReceived(${order.id})">✓ Mark Received</button>` : ''}
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteOrder(${order.id})">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4" style="padding: 0 24px 24px;">
+          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${orders.length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Orders</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--success);">${orders.filter(o => o.received).length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Received</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--success);">₹${orders.reduce((sum, o) => sum + parseFloat(o.totalAmount || 0), 0).toFixed(2)}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Revenue</div>
+            </div>
+          </div>
+        </div>`;
+      
+      document.getElementById('ordersContent').innerHTML = html;
+    }
+
+    // Edit order function - backend integration
+    function editOrder(orderId) {
+      // First fetch the current order data
+      fetch(`http://localhost:8080/orders/${orderId}`)
+        .then(response => {
+          if (!response.ok) throw new Error('Order not found');
+          return response.json();
+        })
+        .then(order => {
+          // Get updated data from admin
+          const newCustomerName = prompt('Enter new customer name:', order.customerName || '');
+          if (newCustomerName === null) return; // Cancel if user clicks cancel
+          
+          const newTotal = prompt('Enter new total amount:', order.totalAmount || '');
+          const newStatus = prompt('Enter new status (true/false for received):', order.received || '');
+          
+          // Create updated order object
+          const updatedOrder = {
+            customerName: newCustomerName || order.customerName,
+            totalAmount: newTotal || order.totalAmount,
+            received: newStatus === 'true' ? true : (newStatus === 'false' ? false : order.received)
+          };
+          
+          // Send PUT request to backend
+          return fetch(`http://localhost:8080/orders/${orderId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(updatedOrder)
+          });
+        })
+        .then(response => {
+          if (!response.ok) throw new Error('Failed to update order');
+          alert('Order updated successfully in database!');
+          fetchOrdersData(); // Refresh the display
+        })
+        .catch(error => {
+          console.error('Error updating order:', error);
+          alert('Failed to update order in database. Please try again.');
+        });
+    }
+
+    // Delete order function - backend integration
+    function deleteOrder(orderId) {
+      if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+        return;
+      }
+      
+      // Send DELETE request to backend
+      fetch(`http://localhost:8080/orders/${orderId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to delete order');
+        alert('Order deleted successfully from database!');
+        fetchOrdersData(); // Refresh the display
+      })
+      .catch(error => {
+        console.error('Error deleting order:', error);
+        alert('Failed to delete order from database. Please try again.');
+      });
+    }
+
+    // Fetch order items data (products)
+    async function fetchOrderItemsData() {
+      try {
+        const response = await fetch('http://localhost:8080/orders');
+        if (!response.ok) throw new Error('Failed to fetch products');
+        
+        const orders = await response.json();
+        
+        // Extract all order items from all orders
+        const allOrderItems = [];
+        orders.forEach(order => {
+          if (order.items && Array.isArray(order.items)) {
+            order.items.forEach(item => {
+              allOrderItems.push({
+                ...item,
+                orderNumber: order.orderNumber,
+                orderDate: order.orderDate
+              });
+            });
+          }
+        });
+        
+        displayOrderItems(allOrderItems);
+      } catch (error) {
+        console.error('Error fetching order items:', error);
+        document.getElementById('orderItemsContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-danger">Error loading product data</p>
+            <p class="text-muted" style="font-size: 12px; margin-top: 10px;">${error.message}</p>
+            <button class="btn btn-primary mt-4" onclick="fetchOrderItemsData()">Retry</button>
+          </div>`;
+      }
+    }
+
+    // Display order items data with actions
+    function displayOrderItems(orderItems) {
+      if (!orderItems || orderItems.length === 0) {
+        document.getElementById('orderItemsContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-muted">No product data available</p>
+          </div>`;
+        return;
+      }
+
+      const html = `
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Product</th>
+                <th>Unit</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orderItems.map(item => `
+                <tr>
+                  <td style="font-weight: 600;">#${item.orderNumber}</td>
+                  <td>${item.productTitle}</td>
+                  <td>${item.productUnit || 'N/A'}</td>
+                  <td>₹${item.productPrice}</td>
+                  <td>${item.quantity}</td>
+                  <td style="font-weight: 600; color: var(--success);">₹${item.itemTotal}</td>
+                  <td>
+                    <div style="display: flex; gap: 8px;">
+                      <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="editOrderItem(${item.id})">Edit</button>
+                      <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteOrderItem(${item.id})">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4" style="padding: 0 24px 24px;">
+          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${orderItems.length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Items</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${orderItems.reduce((sum, item) => sum + (item.quantity || 0), 0)}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Quantity</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--success);">₹${orderItems.reduce((sum, item) => sum + parseFloat(item.itemTotal || 0), 0).toFixed(2)}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Value</div>
+            </div>
+          </div>
+        </div>`;
+      
+      document.getElementById('orderItemsContent').innerHTML = html;
+    }
+
+    // Edit order item function - backend integration
+    function editOrderItem(itemId) {
+      // First fetch the current order item data
+      fetch(`http://localhost:8080/order-items/${itemId}`)
+        .then(response => {
+          if (!response.ok) throw new Error('Order item not found');
+          return response.json();
+        })
+        .then(item => {
+          // Get updated data from admin
+          const newProductTitle = prompt('Enter new product name:', item.productTitle || '');
+          if (newProductTitle === null) return; // Cancel if user clicks cancel
+          
+          const newQuantity = prompt('Enter new quantity:', item.quantity || '');
+          const newPrice = prompt('Enter new price:', item.productPrice || '');
+          
+          // Create updated order item object
+          const updatedItem = {
+            productTitle: newProductTitle || item.productTitle,
+            quantity: parseInt(newQuantity) || item.quantity,
+            productPrice: parseFloat(newPrice) || item.productPrice,
+            itemTotal: (parseInt(newQuantity) || item.quantity) * (parseFloat(newPrice) || item.productPrice)
+          };
+          
+          // Send PUT request to backend
+          return fetch(`http://localhost:8080/order-items/${itemId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(updatedItem)
+          });
+        })
+        .then(response => {
+          if (!response.ok) throw new Error('Failed to update order item');
+          alert('Order item updated successfully in database!');
+          fetchOrderItemsData(); // Refresh the display
+        })
+        .catch(error => {
+          console.error('Error updating order item:', error);
+          alert('Failed to update order item in database. Please try again.');
+        });
+    }
+
+    // Delete order item function - backend integration
+    function deleteOrderItem(itemId) {
+      if (!confirm('Are you sure you want to delete this order item? This action cannot be undone.')) {
+        return;
+      }
+      
+      // Send DELETE request to backend
+      fetch(`http://localhost:8080/order-items/${itemId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to delete order item');
+        alert('Order item deleted successfully from database!');
+        fetchOrderItemsData(); // Refresh the display
+      })
+      .catch(error => {
+        console.error('Error deleting order item:', error);
+        alert('Failed to delete order item from database. Please try again.');
+      });
+    }
+
+    // Refresh current section
+    function refreshCurrentSection() {
+      const activeSection = document.querySelector('.content-section.active').id;
+      loadSectionData(activeSection);
+    }
+
+    // Fetch users data - using customer endpoint
+    async function fetchUsersData() {
+      try {
+        // Try to fetch from backend customer endpoint
+        const response = await fetch('http://localhost:8080/customer');
+        if (!response.ok) throw new Error('Failed to fetch users');
+        
+        const customers = await response.json();
+        // Transform customer data to user format
+        const users = customers.map(customer => ({
+          id: customer.id,
+          name: customer.cusName,
+          email: customer.email,
+          phone: customer.mobileNo,
+          role: 'customer',
+          status: 'active',
+          createdAt: '2024-01-15',
+          lastLogin: '2024-01-20'
+        }));
+        displayUsers(users);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        // Fallback to localStorage data if backend is not available
+        const localUsers = JSON.parse(localStorage.getItem('users') || '[]');
+        if (localUsers.length > 0) {
+          displayUsers(localUsers);
+        } else {
+          // Show sample data for demonstration
+          displaySampleUsers();
+        }
+      }
+    }
+
+    // Display sample users for demonstration
+    function displaySampleUsers() {
+      const sampleUsers = [
+        {
+          id: 1,
+          name: 'John Doe',
+          email: 'john@example.com',
+          phone: '+1234567890',
+          role: 'customer',
+          status: 'active',
+          createdAt: '2024-01-15',
+          lastLogin: '2024-01-20'
+        },
+        {
+          id: 2,
+          name: 'Jane Smith',
+          email: 'jane@example.com',
+          phone: '+0987654321',
+          role: 'admin',
+          status: 'active',
+          createdAt: '2024-01-10',
+          lastLogin: '2024-01-21'
+        },
+        {
+          id: 3,
+          name: 'Bob Johnson',
+          email: 'bob@example.com',
+          phone: '+1122334455',
+          role: 'customer',
+          status: 'inactive',
+          createdAt: '2024-01-05',
+          lastLogin: '2024-01-18'
+        }
+      ];
+      displayUsers(sampleUsers);
+    }
+
+    // Display users data
+    function displayUsers(users) {
+      if (!users || users.length === 0) {
+        document.getElementById('usersContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-muted">No users found</p>
+            <button class="btn btn-primary mt-4" onclick="showAddUserModal()">Add First User</button>
+          </div>`;
+        return;
+      }
+
+      const html = `
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${users.map(user => {
+                const statusBadge = user.status === 'active' ? 
+                  '<span class="status-badge status-active">✓ Active</span>' :
+                  '<span class="status-badge status-inactive">✗ Inactive</span>';
+                
+                const roleBadge = user.role === 'admin' ?
+                  '<span class="status-badge" style="background: rgba(147, 51, 234, 0.1); color: #9333ea;">👑 Admin</span>' :
+                  '<span class="status-badge" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">👤 Customer</span>';
+
+                return `
+                  <tr>
+                    <td style="font-weight: 600;">${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone || 'N/A'}</td>
+                    <td>${roleBadge}</td>
+                    <td>${statusBadge}</td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td>${user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}</td>
+                    <td>
+                      <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="editUser(${user.id})">Edit</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteUser(${user.id})">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4" style="padding: 0 24px 24px;">
+          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px;">
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${users.length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Users</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--success);">${users.filter(u => u.status === 'active').length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Active</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--warning);">${users.filter(u => u.role === 'admin').length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Admins</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--text-secondary);">${users.filter(u => u.status === 'inactive').length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Inactive</div>
+            </div>
+          </div>
+        </div>`;
+      
+      document.getElementById('usersContent').innerHTML = html;
+    }
+
+    // Show add user modal - backend integration
+    function showAddUserModal() {
+      const name = prompt('Enter user name:');
+      if (!name) return;
+      
+      const email = prompt('Enter user email:');
+      if (!email) return;
+      
+      const phone = prompt('Enter user phone (optional):');
+      const address = prompt('Enter user address:');
+      const city = prompt('Enter user city:');
+      const pincode = prompt('Enter user pincode:');
+      
+      // Create new customer object for backend
+      const newCustomer = {
+        cusName: name,
+        mobileNo: phone || 'N/A',
+        email: email,
+        address: address || 'N/A',
+        city: city || 'N/A',
+        pincode: pincode || '000000'
+      };
+      
+      // Save to backend first
+      fetch('http://localhost:8080/customer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newCustomer)
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to create user');
+        return response.json();
+      })
+      .then(data => {
+        alert('User added successfully to database!');
+        fetchUsersData(); // Refresh the display
+      })
+      .catch(error => {
+        console.error('Error creating user:', error);
+        alert('Failed to add user to database. Please try again.');
+      });
+    }
+
+    // Edit user function - backend integration
+    function editUser(userId) {
+      // First fetch the current customer data
+      fetch(`http://localhost:8080/customer/${userId}`)
+        .then(response => {
+          if (!response.ok) throw new Error('User not found');
+          return response.json();
+        })
+        .then(customer => {
+          // Get updated data from admin
+          const newName = prompt('Enter new name:', customer.cusName);
+          if (!newName) return; // Cancel if no name provided
+          
+          const newEmail = prompt('Enter new email:', customer.email || '');
+          const newPhone = prompt('Enter new phone:', customer.mobileNo || '');
+          const newAddress = prompt('Enter new address:', customer.address || '');
+          const newCity = prompt('Enter new city:', customer.city || '');
+          const newPincode = prompt('Enter new pincode:', customer.pincode || '');
+          
+          // Create updated customer object
+          const updatedCustomer = {
+            cusName: newName,
+            mobileNo: newPhone || customer.mobileNo,
+            email: newEmail || customer.email,
+            address: newAddress || customer.address,
+            city: newCity || customer.city,
+            pincode: newPincode || customer.pincode
+          };
+          
+          // Send PUT request to backend
+          return fetch(`http://localhost:8080/customer/${userId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(updatedCustomer)
+          });
+        })
+        .then(response => {
+          if (!response.ok) throw new Error('Failed to update user');
+          alert('User updated successfully in database!');
+          fetchUsersData(); // Refresh the display
+        })
+        .catch(error => {
+          console.error('Error updating user:', error);
+          alert('Failed to update user in database. Please try again.');
+        });
+    }
+
+    // Delete user function - backend integration
+    function deleteUser(userId) {
+      if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        return;
+      }
+      
+      // Send DELETE request to backend
+      fetch(`http://localhost:8080/customer/${userId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Failed to delete user');
+        alert('User deleted successfully from database!');
+        fetchUsersData(); // Refresh the display
+      })
+      .catch(error => {
+        console.error('Error deleting user:', error);
+        alert('Failed to delete user from database. Please try again.');
+      });
+    }
+
+    // Show add product modal
+    function showAddProductModal() {
+      const name = prompt('Enter product name:');
+      if (!name) return;
+      
+      const category = prompt('Enter category (fruits, vegetables, dairy, bakery, meat, snacks):');
+      if (!category) return;
+      
+      const price = prompt('Enter price:');
+      if (!price) return;
+      
+      const unit = prompt('Enter unit (e.g., 1kg, 500g, dozen):');
+      if (!unit) return;
+      
+      const image = prompt('Enter image URL (optional):', 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=800&auto=format&fit=crop');
+      const tag = prompt('Enter tag (optional, e.g., Fresh, Organic, Best Seller):', 'New');
+      
+      // Create new product object
+      const newProduct = {
+        title: name,
+        cat: category.toLowerCase(),
+        price: parseFloat(price),
+        unit: unit,
+        img: image || 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=800&auto=format&fit=crop',
+        tag: tag || 'New'
+      };
+      
+      // Add product to main page
+      addProductToMainPage(newProduct);
+    }
+
+    // Add product to main page (index.html)
+    function addProductToMainPage(product) {
+      // Get existing products from script.js or create new array
+      if (typeof products !== 'undefined' && Array.isArray(products)) {
+        // Add to the products array with new ID
+        const newId = Math.max(...products.map(p => p.id)) + 1;
+        product.id = newId;
+        products.push(product);
+        
+        // Save to localStorage for persistence
+        localStorage.setItem('adminProducts', JSON.stringify(products));
+        
+        showToast('Product added successfully to main page!', 'success');
+        fetchProductsData(); // Refresh the display
+      } else {
+        // Fallback: save to localStorage only
+        const storedProducts = JSON.parse(localStorage.getItem('adminProducts') || '[]');
+        const newId = storedProducts.length > 0 ? Math.max(...storedProducts.map(p => p.id)) + 1 : 1;
+        product.id = newId;
+        storedProducts.push(product);
+        localStorage.setItem('adminProducts', JSON.stringify(storedProducts));
+        
+        showToast('Product added successfully!', 'success');
+        fetchProductsData(); // Refresh the display
+      }
+    }
+
+    // Fetch products data for main page
+    async function fetchProductsData() {
+      try {
+        // Get products from localStorage (admin added products)
+        const adminProducts = JSON.parse(localStorage.getItem('adminProducts') || '[]');
+        
+        // Get products from script.js if available
+        let mainProducts = [];
+        if (typeof products !== 'undefined' && Array.isArray(products)) {
+          mainProducts = products;
+        }
+        
+        // Combine both sources
+        const allProducts = [...mainProducts, ...adminProducts];
+        
+        if (allProducts.length === 0) {
+          document.getElementById('productsContent').innerHTML = `
+            <div class="text-center" style="padding: 40px;">
+              <p class="text-muted">No products available</p>
+              <button class="btn btn-primary mt-4" onclick="showAddProductModal()">Add First Product</button>
+            </div>`;
+          return;
+        }
+        
+        displayProducts(allProducts);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        document.getElementById('productsContent').innerHTML = `
+          <div class="text-center" style="padding: 40px;">
+            <p class="text-danger">Error loading products</p>
+            <p class="text-muted" style="font-size: 12px; margin-top: 10px;">${error.message}</p>
+            <button class="btn btn-primary mt-4" onclick="fetchProductsData()">Retry</button>
+          </div>`;
+      }
+    }
+
+    // Display products with admin actions
+    function displayProducts(products) {
+      const html = `
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Unit</th>
+                <th>Tag</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${products.map(product => `
+                <tr>
+                  <td style="font-weight: 600;">${product.id}</td>
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <img src="${product.img}" alt="${product.title}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                      <span>${product.title}</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge status-active">${product.cat}</span></td>
+                  <td style="font-weight: 600; color: var(--success);">₹${product.price}</td>
+                  <td>${product.unit}</td>
+                  <td><span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">${product.tag}</span></td>
+                  <td>
+                    <div style="display: flex; gap: 8px;">
+                      <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="editProduct(${product.id})">Edit</button>
+                      <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteProduct(${product.id})">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4" style="padding: 0 24px 24px;">
+          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px;">
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${products.length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Total Products</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--success);">${products.filter(p => p.cat === 'fruits').length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Fruits</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--warning);">${products.filter(p => p.cat === 'vegetables').length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Vegetables</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 24px; font-weight: 700; color: var(--info);">${products.filter(p => p.cat === 'dairy').length}</div>
+              <div style="color: var(--text-secondary); font-size: 12px;">Dairy</div>
+            </div>
+          </div>
+        </div>`;
+      
+      document.getElementById('productsContent').innerHTML = html;
+    }
+
+    // Edit product function
+    function editProduct(productId) {
+      // Get product from storage
+      const adminProducts = JSON.parse(localStorage.getItem('adminProducts') || '[]');
+      const product = adminProducts.find(p => p.id === productId);
+      
+      if (!product) {
+        showToast('Product not found or cannot be edited', 'error');
+        return;
+      }
+      
+      // Get updated data from admin
+      const newTitle = prompt('Enter new product name:', product.title);
+      if (newTitle === null) return;
+      
+      const newCategory = prompt('Enter new category:', product.cat);
+      if (newCategory === null) return;
+      
+      const newPrice = prompt('Enter new price:', product.price);
+      if (newPrice === null) return;
+      
+      const newUnit = prompt('Enter new unit:', product.unit);
+      if (newUnit === null) return;
+      
+      const newImage = prompt('Enter new image URL:', product.img);
+      const newTag = prompt('Enter new tag:', product.tag);
+      
+      // Update product
+      product.title = newTitle || product.title;
+      product.cat = newCategory || product.cat;
+      product.price = parseFloat(newPrice) || product.price;
+      product.unit = newUnit || product.unit;
+      product.img = newImage || product.img;
+      product.tag = newTag || product.tag;
+      
+      // Save back to storage
+      localStorage.setItem('adminProducts', JSON.stringify(adminProducts));
+      
+      showToast('Product updated successfully!', 'success');
+      fetchProductsData(); // Refresh the display
+    }
+
+    // Delete product function
+    function deleteProduct(productId) {
+      if (!confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+        return;
+      }
+      
+      // Remove from admin products storage
+      const adminProducts = JSON.parse(localStorage.getItem('adminProducts') || '[]');
+      const updatedProducts = adminProducts.filter(p => p.id !== productId);
+      localStorage.setItem('adminProducts', JSON.stringify(updatedProducts));
+      
+      showToast('Product deleted successfully!', 'success');
+      fetchProductsData(); // Refresh the display
+    }
+
+    // View order details with items
+    async function viewOrderDetails(orderId) {
+      try {
+        const response = await fetch(`http://localhost:8080/orders/${orderId}`);
+        if (!response.ok) throw new Error('Failed to fetch order details');
+        
+        const order = await response.json();
+        
+        // Create modal HTML
+        const modalHtml = `
+          <div id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: var(--card-bg); border-radius: 12px; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+              <!-- Header -->
+              <div style="padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h2 style="margin: 0; font-size: 24px; color: var(--text-primary);">Order Details</h2>
+                  <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px;">Order #${order.orderNumber}</p>
+                </div>
+                <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 28px; cursor: pointer; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: all 0.2s;">×</button>
+              </div>
+              
+              <!-- Order Info -->
+              <div style="padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                  <div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Customer Name</div>
+                    <div style="font-weight: 600;">${order.customerName}</div>
+                  </div>
+                  <div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Email</div>
+                    <div style="font-weight: 600;">${order.customerEmail || 'N/A'}</div>
+                  </div>
+                  <div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Phone</div>
+                    <div style="font-weight: 600;">${order.customerPhone}</div>
+                  </div>
+                  <div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Order Date</div>
+                    <div style="font-weight: 600;">${new Date(order.orderDate).toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Payment Method</div>
+                    <div style="font-weight: 600;">${order.paymentMethod}</div>
+                  </div>
+                  <div>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Status</div>
+                    <div>${order.received ? '<span class="status-badge status-active">✓ Received</span>' : '<span class="status-badge status-pending">⏳ Pending</span>'}</div>
+                  </div>
+                </div>
+                <div style="margin-top: 16px;">
+                  <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 4px;">Delivery Address</div>
+                  <div style="font-weight: 600;">${order.customerAddress}</div>
+                </div>
+              </div>
+              
+              <!-- Order Items Table -->
+              <div style="padding: 24px;">
+                <h3 style="margin: 0 0 16px 0; font-size: 18px;">Order Items</h3>
+                ${order.items && order.items.length > 0 ? `
+                  <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                      <thead>
+                        <tr style="border-bottom: 2px solid rgba(255,255,255,0.1);">
+                          <th style="padding: 12px; text-align: left; color: var(--text-secondary); font-size: 12px; font-weight: 600;">Product</th>
+                          <th style="padding: 12px; text-align: left; color: var(--text-secondary); font-size: 12px; font-weight: 600;">Unit</th>
+                          <th style="padding: 12px; text-align: right; color: var(--text-secondary); font-size: 12px; font-weight: 600;">Price</th>
+                          <th style="padding: 12px; text-align: center; color: var(--text-secondary); font-size: 12px; font-weight: 600;">Quantity</th>
+                          <th style="padding: 12px; text-align: right; color: var(--text-secondary); font-size: 12px; font-weight: 600;">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${order.items.map(item => `
+                          <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td style="padding: 12px;">
+                              <div style="display: flex; align-items: center; gap: 12px;">
+                                <img src="${item.productImage}" alt="${item.productTitle}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                                <div>
+                                  <div style="font-weight: 600;">${item.productTitle}</div>
+                                  <div style="color: var(--text-secondary); font-size: 12px;">ID: ${item.productId}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td style="padding: 12px;">${item.productUnit}</td>
+                            <td style="padding: 12px; text-align: right; font-weight: 600;">₹${item.productPrice}</td>
+                            <td style="padding: 12px; text-align: center; font-weight: 600;">${item.quantity}</td>
+                            <td style="padding: 12px; text-align: right; font-weight: 600; color: var(--success);">₹${item.itemTotal}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                ` : '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">No items in this order</p>'}
+              </div>
+              
+              <!-- Order Summary -->
+              <div style="padding: 24px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(46,204,113,0.05);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span style="color: var(--text-secondary);">Subtotal:</span>
+                  <span style="font-weight: 600;">₹${order.subtotal}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span style="color: var(--text-secondary);">Delivery Charge:</span>
+                  <span style="font-weight: 600;">₹${order.deliveryCharge}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
+                  <span style="font-size: 18px; font-weight: 700;">Total Amount:</span>
+                  <span style="font-size: 18px; font-weight: 700; color: var(--success);">₹${order.totalAmount}</span>
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div style="padding: 24px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 12px; justify-content: flex-end;">
+                ${!order.received ? `<button class="btn btn-success" onclick="markOrderReceivedFromModal(${order.id})">✓ Mark as Received</button>` : ''}
+                <button class="btn btn-secondary" onclick="closeOrderDetailsModal()">Close</button>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Add modal to page
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+      } catch (error) {
+        console.error('Error fetching order details:', error);
+        alert('Failed to load order details. Please try again.');
+      }
+    }
+    
+    // Close order details modal
+    function closeOrderDetailsModal() {
+      const modal = document.getElementById('orderDetailsModal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+    
+    // Mark order as received
+    async function markOrderReceived(orderId) {
+      if (!confirm('Mark this order as received?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`http://localhost:8080/orders/${orderId}/received`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        
+        if (!response.ok) throw new Error('Failed to mark order as received');
+        
+        alert('✅ Order marked as received successfully!');
+        fetchOrdersData(); // Refresh the orders list
+      } catch (error) {
+        console.error('Error marking order as received:', error);
+        alert('Failed to mark order as received. Please try again.');
+      }
+    }
+    
+    // Mark order as received from modal
+    async function markOrderReceivedFromModal(orderId) {
+      await markOrderReceived(orderId);
+      closeOrderDetailsModal();
+    }
+
+    // Logout function
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('authRole');
+        localStorage.removeItem('authEmail');
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      initNavigation();
+      refreshDashboard();
+      
+      // Auto-refresh every 60 seconds
+      setInterval(() => {
+        refreshCurrentSection();
+      }, 60000);
+    });
+  </script>
+</body>
+</html>

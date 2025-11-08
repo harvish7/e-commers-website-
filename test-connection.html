@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connection Test - Gromuse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .status.loading {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .test-section {
+            margin-bottom: 30px;
+        }
+        .test-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #444;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .response {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .endpoint {
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .info {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 Backend Connection Test</h1>
+        <p class="subtitle">Test your Gromuse Spring Boot backend connection</p>
+
+        <div id="connectionStatus" class="status loading">
+            🔄 Testing connection...
+        </div>
+
+        <div class="info">
+            <strong>⚠️ Make sure:</strong><br>
+            • MySQL database is running<br>
+            • Spring Boot server is running on port 8080<br>
+            • Database 'gym' exists
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Test Endpoints</h2>
+            
+            <div>
+                <div class="endpoint">GET /customer/test</div>
+                <button onclick="testConnection()">Test Connection</button>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <div class="endpoint">GET /customer</div>
+                <button onclick="getAllCustomers()">Get All Customers</button>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <div class="endpoint">POST /customer</div>
+                <button onclick="createTestCustomer()">Create Test Customer</button>
+            </div>
+
+            <div id="response"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080';
+
+        // Auto-test connection on load
+        window.addEventListener('load', async () => {
+            await testConnection();
+        });
+
+        async function testConnection() {
+            const statusEl = document.getElementById('connectionStatus');
+            const responseEl = document.getElementById('response');
+            
+            statusEl.className = 'status loading';
+            statusEl.textContent = '🔄 Testing connection...';
+            responseEl.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/customer/test`);
+                
+                if (response.ok) {
+                    const text = await response.text();
+                    statusEl.className = 'status success';
+                    statusEl.textContent = '✅ Backend is connected and running!';
+                    responseEl.innerHTML = `<div class="response">Response: ${text}</div>`;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.textContent = '❌ Cannot connect to backend';
+                responseEl.innerHTML = `<div class="response">Error: ${error.message}\n\nMake sure:\n1. Spring Boot server is running (port 8080)\n2. Database is configured correctly\n3. Run: cd d:\\yo\\Java\\gym && .\\mvnw.cmd spring-boot:run</div>`;
+            }
+        }
+
+        async function getAllCustomers() {
+            const responseEl = document.getElementById('response');
+            responseEl.innerHTML = '<div class="response">Loading...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/customer`);
+                
+                if (response.ok) {
+                    const customers = await response.json();
+                    responseEl.innerHTML = `<div class="response">Found ${customers.length} customers:\n\n${JSON.stringify(customers, null, 2)}</div>`;
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+            } catch (error) {
+                responseEl.innerHTML = `<div class="response">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function createTestCustomer() {
+            const responseEl = document.getElementById('response');
+            responseEl.innerHTML = '<div class="response">Creating test customer...</div>';
+
+            const testCustomer = {
+                cusName: "Test Customer",
+                mobileNo: "9876543210",
+                email: "test@example.com",
+                address: "123 Test Street",
+                city: "Test City",
+                pincode: "123456"
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/customer`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testCustomer)
+                });
+                
+                if (response.ok) {
+                    const created = await response.json();
+                    responseEl.innerHTML = `<div class="response">✅ Customer created successfully!\n\n${JSON.stringify(created, null, 2)}</div>`;
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+            } catch (error) {
+                responseEl.innerHTML = `<div class="response">❌ Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
